@@ -1,8 +1,10 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import { setDoc } from "firebase/firestore";
 import { useDocVivo } from "../../base/hooks";
 import { uploadBytes, getDownloadURL } from "firebase/storage";
 import { fmt } from "../../base/config";
-import { infoBoda, sref } from "../../base/firebase";
+import { dref, infoBoda, sref } from "../../base/firebase";
+import { armarPublico } from "./mesasPublico";
 import { InvitacionCivil } from "./InvitacionCivil";
 import { LunaCivil } from "./LunaCivil";
 import { MesasCivil } from "./MesasCivil";
@@ -16,8 +18,26 @@ export function useCivil() {
   return { data, guardar };
 }
 
+/** Mantiene al día boda/mesas_publico (solo nombres y mesa) para el QR «Encuentra tu mesa».
+ *  Escribe solo si cambió algo (lo último escrito queda en este teléfono) y con pausa. */
+function usePublicarMesas(data: CivilData) {
+  useEffect(() => {
+    if (!infoBoda()?.legado || !data.plano) return;
+    const pub = armarPublico(data.plano, data.invitados || []), json = JSON.stringify(pub);
+    let ultimo = ""; try { ultimo = localStorage.getItem("civil_mesas_publico") || ""; } catch {}
+    if (json === ultimo) return;
+    const t = setTimeout(() => {
+      setDoc(dref("mesas_publico"), { ...pub, actualizado: Date.now() })
+        .then(() => { try { localStorage.setItem("civil_mesas_publico", json); } catch {} })
+        .catch((e) => console.error("mesas_publico", e));
+    }, 2500);
+    return () => clearTimeout(t);
+  }, [data.plano, data.invitados]);
+}
+
 export function BodaCivil() {
   const { data, guardar } = useCivil();
+  usePublicarMesas(data);
   const invitados = data.invitados || [];
   const gastos    = data.gastos    || [];
 

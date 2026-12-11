@@ -8,6 +8,7 @@ import { JuegoSala } from "./juegos/sala";
 
 const Bingo = lazy(() => import("./juegos/Fiesta").then(m => ({ default: m.Bingo })));
 const CazaFotos = lazy(() => import("./juegos/Fiesta").then(m => ({ default: m.CazaFotos })));
+const AlbumCivil = lazy(() => import("./civil/PublicoCivil").then(m => ({ default: m.AlbumCivil })));
 const Fotos = lazy(() => import("./Fotos").then(m => ({ default: m.Fotos })));
 
 // ═══════════════════════════════════════════════════════════════════
@@ -18,7 +19,7 @@ const Fotos = lazy(() => import("./Fotos").then(m => ({ default: m.Fotos })));
 /** La misión de cada mesa es fija (todos los de la mesa ven la misma); se puede pedir otra. */
 const misionDe = (mesa: number, salto: number) => MISIONES_MESA[((mesa - 1) * 7 + salto) % MISIONES_MESA.length];
 
-type Vista = "" | "mision" | "bingo" | "caza" | "codigo" | `nueva-${JuegoSala}`;
+type Vista = "" | "mision" | "bingo" | "album" | "caza" | "codigo" | `nueva-${JuegoSala}`;
 
 export function MesaInvitados({ mesa }: { mesa: number }) {
   // La parte que se está viendo va en la dirección (?ver=bingo): ATRÁS vuelve al menú de la mesa.
@@ -39,6 +40,7 @@ export function MesaInvitados({ mesa }: { mesa: number }) {
   let cuerpo: React.ReactNode;
   if (sala) cuerpo = <SalaJuego codigo={sala} onSalir={cerrarSala}/>;
   else if (vista === "mision") cuerpo = <Mision mesa={mesa} onVolver={volver}/>;
+  else if (vista === "album") return <Suspense fallback={<Cargando/>}><AlbumCivil mesa={mesa} onVolver={volver}/></Suspense>;   // QR impreso de la boda civil
   else if (vista === "bingo") cuerpo = <Bingo onVolver={volver} invitado/>;
   else if (vista === "caza") cuerpo = <CazaFotos onVolver={volver} pie={<div style={{ marginTop: 16, background: "#fffdfb", borderRadius: 22, padding: 4, color: "#5c3d2e" }}><Fotos esAdmin={false}/></div>}/>;
   else if (vista === "codigo") cuerpo = <EntrarConCodigo onEntrar={abrirSala} onVolver={volver}/>;

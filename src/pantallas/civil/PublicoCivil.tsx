@@ -1,0 +1,195 @@
+// ════════════════════════════════════════════════════════════════
+// PÁGINAS PÚBLICAS DE LA BODA CIVIL (10-dic-2026), las que abren los QR impresos (10×15 cm):
+//  · ?tumesa=1           → «Encuentra tu mesa»: buscas tu nombre y te dice tu mesa y con quién.
+//  · ?mesa=N&ver=album   → álbum para todos: suben sus fotos y ven las de todos.
+// Mismo estilo que la invitación del civil (salvia, marfil, Cinzel / Cormorant / Pinyon Script).
+// ════════════════════════════════════════════════════════════════
+import { useEffect, useMemo, useRef, useState } from "react";
+import { doc, getDoc } from "firebase/firestore";
+import { getDownloadURL, listAll, ref, uploadBytes } from "firebase/storage";
+import { db, stor } from "../../base/firebase";
+import { MesasPublico, MesaPublica, normal } from "./mesasPublico";
+
+const C = { bosque: "#3f4a36", salvia: "#7f8c6c", salviaOsc: "#5d694e", marfil: "#f8f6f0", crema: "#efe9dc", lino: "#e4e0d4", tinta: "#2c3027", suave: "#8a8d80" };
+const F = { grabado: '"Cinzel","Trajan Pro",serif', texto: '"Cormorant Garamond",Georgia,serif', mano: '"Pinyon Script","Snell Roundhand",cursive', palo: '"Montserrat","Avenir Next",sans-serif' };
+
+function Fuentes() {
+  useEffect(() => {
+    if (document.getElementById("fuentes-civil")) return;
+    const l = document.createElement("link"); l.id = "fuentes-civil"; l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@400&family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@400;500&family=Pinyon+Script&display=swap";
+    document.head.appendChild(l);
+  }, []);
+  return null;
+}
+
+function Hoja({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{ minHeight: "100vh", background: `radial-gradient(120% 70% at 50% 0%, #fbfaf5 0%, ${C.marfil} 45%, ${C.crema} 100%)`, color: C.tinta, fontFamily: F.texto, padding: "28px 18px 48px" }}>
+      <Fuentes/>
+      <div style={{ maxWidth: 520, margin: "0 auto" }}>
+        <div style={{ textAlign: "center", fontFamily: F.grabado, letterSpacing: ".14em", fontSize: 18, color: C.bosque }}>D <span style={{ color: C.salvia }}>|</span> C</div>
+        {children}
+        <div style={{ textAlign: "center", marginTop: 34, fontFamily: F.grabado, fontSize: 11, letterSpacing: ".22em", color: C.salviaOsc, textTransform: "uppercase" }}>
+          Diego <span style={{ fontFamily: F.mano, fontSize: 18, letterSpacing: 0, textTransform: "none" }}>&amp;</span> Camila · 18 · 12 · 2026
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const Divisor = () => (
+  <svg viewBox="0 0 200 20" style={{ width: 150, display: "block", margin: "10px auto 14px", color: C.salvia }} aria-hidden="true">
+    <g fill="none" stroke="currentColor" strokeWidth=".8" strokeLinecap="round"><path d="M20 10 H84"/><path d="M116 10 H180"/><path d="M100 4 L106 10 L100 16 L94 10 Z"/><circle cx="88" cy="10" r="1.2"/><circle cx="112" cy="10" r="1.2"/></g>
+  </svg>
+);
+
+// ─────────────────────────── Encuentra tu mesa ───────────────────────────
+export function TuMesa() {
+  const [datos, setDatos] = useState<MesasPublico | null>(null);
+  const [error, setError] = useState(false);
+  const [q, setQ] = useState("");
+  const [elegido, setElegido] = useState<{ nombre: string; mesa: MesaPublica } | null>(null);
+  useEffect(() => { getDoc(doc(db, "boda", "mesas_publico")).then((s) => setDatos((s.data() as MesasPublico) || { mesas: [] })).catch(() => setError(true)); }, []);
+
+  const todos = useMemo(() => (datos?.mesas || []).flatMap((m) => m.personas.map((p) => ({ nombre: p, mesa: m })))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")), [datos]);
+  const lista = useMemo(() => { const t = normal(q); return t ? todos.filter((x) => normal(x.nombre).split(/\s+/).some((w) => w.startsWith(t)) || normal(x.nombre).includes(t)) : todos; }, [q, todos]);
+
+  if (elegido) {
+    const { nombre, mesa } = elegido; const otros = mesa.personas.filter((p) => p !== nombre);
+    return (
+      <Hoja>
+        <div style={{ textAlign: "center", marginTop: 18 }}>
+          <div style={{ fontFamily: F.mano, fontSize: 40, color: C.salviaOsc, lineHeight: 1.1 }}>Hola, {nombre.split(" ")[0]}</div>
+          <div style={{ fontFamily: F.palo, fontSize: 11, letterSpacing: ".2em", textTransform: "uppercase", color: C.suave, marginTop: 10 }}>Te sentamos en la</div>
+          <div style={{ margin: "14px auto 0", width: 210, padding: "18px 10px 22px", border: `1px solid ${C.salvia}66`, borderRadius: 6, background: "#fffdf8", boxShadow: `0 18px 40px -26px ${C.bosque}` }}>
+            {mesa.n === 0
+              ? <div style={{ fontFamily: F.grabado, fontSize: 24, color: C.bosque, lineHeight: 1.3, padding: "10px 0" }}>Mesa de<br/>los novios</div>
+              : <><div style={{ fontFamily: F.mano, fontSize: 38, color: C.salviaOsc, lineHeight: 1 }}>Mesa</div>
+                 <div style={{ fontFamily: F.grabado, fontSize: 104, color: C.bosque, lineHeight: .95 }}>{mesa.n}</div></>}
+          </div>
+          {otros.length > 0 && <>
+            <Divisor/>
+            <div style={{ fontFamily: F.grabado, fontSize: 13, letterSpacing: ".16em", textTransform: "uppercase", color: C.bosque }}>Compartes mesa con</div>
+            <div style={{ fontSize: 20, lineHeight: 1.55, marginTop: 8, fontWeight: 500 }}>{otros.map((o) => <div key={o}>{o}</div>)}</div>
+          </>}
+          <button onClick={() => { setElegido(null); setQ(""); window.scrollTo({ top: 0 }); }}
+            style={{ marginTop: 26, background: "transparent", border: `1px solid ${C.salviaOsc}`, color: C.salviaOsc, borderRadius: 30, padding: "11px 22px", fontFamily: F.palo, fontSize: 12, letterSpacing: ".12em", textTransform: "uppercase", cursor: "pointer" }}>
+            Buscar a otra persona
+          </button>
+        </div>
+      </Hoja>
+    );
+  }
+
+  return (
+    <Hoja>
+      <div style={{ textAlign: "center", marginTop: 10 }}>
+        <div style={{ fontFamily: F.mano, fontSize: 42, color: C.salviaOsc, lineHeight: 1.15 }}>Bienvenidos</div>
+        <h1 style={{ fontFamily: F.grabado, fontWeight: 400, fontSize: 26, letterSpacing: ".14em", color: C.bosque, margin: "4px 0 0", textTransform: "uppercase" }}>Encuentra tu mesa</h1>
+        <Divisor/>
+        <div style={{ fontSize: 19, fontWeight: 500 }}>Escribe tu nombre o búscalo en la lista.</div>
+      </div>
+      <input id="buscar-nombre" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tu nombre…" autoComplete="off"
+        style={{ width: "100%", boxSizing: "border-box", marginTop: 18, padding: "15px 18px", fontSize: 19, fontFamily: F.texto, color: C.tinta, background: "#fffdf8",
+          border: `1px solid ${C.salvia}88`, borderRadius: 40, outline: "none" }}/>
+      <div style={{ marginTop: 14 }}>
+        {error && <div style={{ textAlign: "center", color: "#8a3b2e", fontSize: 17 }}>No pudimos cargar las mesas. Revisa tu conexión y vuelve a abrir el código.</div>}
+        {!datos && !error && <div style={{ textAlign: "center", color: C.suave, fontSize: 17 }}>Cargando…</div>}
+        {datos && lista.length === 0 && <div style={{ textAlign: "center", color: C.suave, fontSize: 17, marginTop: 10 }}>No encontramos «{q}». Prueba solo con tu nombre o tu apellido.</div>}
+        {lista.map((x) => (
+          <button key={x.nombre + x.mesa.n} onClick={() => { setElegido(x); window.scrollTo({ top: 0 }); }}
+            style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "13px 16px", marginBottom: 8, background: "#fffdf8",
+              border: `1px solid ${C.lino}`, borderRadius: 14, cursor: "pointer", textAlign: "left", fontFamily: F.texto, color: C.tinta }}>
+            <span style={{ fontSize: 19, fontWeight: 500 }}>{x.nombre}</span>
+            <span style={{ fontFamily: F.grabado, fontSize: 12, letterSpacing: ".12em", color: C.salviaOsc, whiteSpace: "nowrap" }}>{x.mesa.n === 0 ? "NOVIOS" : `MESA ${x.mesa.n}`} ›</span>
+          </button>
+        ))}
+      </div>
+    </Hoja>
+  );
+}
+
+// ─────────────────────────── Álbum para todos ───────────────────────────
+const CARPETA = "album-civil";
+
+function comprimir(file: File): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const r = Math.min(1600 / img.naturalWidth, 1600 / img.naturalHeight, 1);
+      const cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * r); cv.height = Math.round(img.naturalHeight * r);
+      cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      cv.toBlob((b) => (b ? resolve(b) : reject(new Error("No se pudo preparar la foto"))), "image/jpeg", 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Ese archivo no es una foto")); };
+    img.src = url;
+  });
+}
+
+export function AlbumCivil({ mesa, onVolver }: { mesa?: number; onVolver?: () => void }) {
+  const [fotos, setFotos] = useState<{ url: string; nombre: string }[] | null>(null);
+  const [estado, setEstado] = useState("");
+  const [grande, setGrande] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  const cargar = async () => {
+    try {
+      const r = await listAll(ref(stor, CARPETA));
+      const items = r.items.sort((a, b) => b.name.localeCompare(a.name));
+      setFotos(await Promise.all(items.map(async (it) => ({ url: await getDownloadURL(it), nombre: it.name }))));
+    } catch { setFotos([]); setEstado("No pudimos cargar el álbum. Revisa tu conexión."); }
+  };
+  useEffect(() => { cargar(); }, []);
+
+  const subir = async (lista: FileList | null) => {
+    if (!lista?.length) return;
+    const arr = Array.from(lista).filter((f) => f.type.startsWith("image/")); let ok = 0;
+    for (let i = 0; i < arr.length; i++) {
+      setEstado(`Subiendo ${i + 1} de ${arr.length}…`);
+      try {
+        const b = await comprimir(arr[i]);
+        await uploadBytes(ref(stor, `${CARPETA}/${Date.now()}_${mesa ? "m" + mesa : "x"}_${Math.random().toString(36).slice(2, 7)}.jpg`), b, { contentType: "image/jpeg" });
+        ok++;
+      } catch { /* sigue con las demás */ }
+    }
+    setEstado(ok === arr.length ? `¡Listo! ${ok === 1 ? "Tu foto ya está" : `Tus ${ok} fotos ya están`} en el álbum.` : `Se subieron ${ok} de ${arr.length}. Intenta de nuevo con las que faltaron.`);
+    if (input.current) input.current.value = "";
+    cargar();
+  };
+
+  return (
+    <Hoja>
+      {onVolver && <button onClick={onVolver} style={{ background: "none", border: "none", color: C.salviaOsc, fontFamily: F.palo, fontSize: 12, letterSpacing: ".12em", cursor: "pointer", padding: 0, marginTop: -22 }}>‹ VOLVER</button>}
+      <div style={{ textAlign: "center", marginTop: 10 }}>
+        <div style={{ fontFamily: F.mano, fontSize: 42, color: C.salviaOsc, lineHeight: 1.15 }}>Nuestro álbum</div>
+        <h1 style={{ fontFamily: F.grabado, fontWeight: 400, fontSize: 22, letterSpacing: ".14em", color: C.bosque, margin: "4px 0 0", textTransform: "uppercase" }}>Comparte tus fotos</h1>
+        <Divisor/>
+        <div style={{ fontSize: 19, fontWeight: 500 }}>Sube las fotos que saques hoy y mira las de todos.</div>
+      </div>
+      <input ref={input} id="subir-fotos" type="file" accept="image/*" multiple style={{ display: "none" }} onChange={(e) => subir(e.target.files)}/>
+      <button onClick={() => input.current?.click()}
+        style={{ display: "block", width: "100%", marginTop: 18, padding: "16px", background: C.salviaOsc, color: C.marfil, border: "none", borderRadius: 40, fontFamily: F.grabado, fontSize: 15, letterSpacing: ".14em", cursor: "pointer" }}>
+        SUBIR FOTOS
+      </button>
+      {estado && <div style={{ textAlign: "center", marginTop: 10, fontSize: 17, color: C.salviaOsc }}>{estado}</div>}
+      <div style={{ marginTop: 18, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
+        {fotos?.map((f) => (
+          <button key={f.nombre} onClick={() => setGrande(f.url)} style={{ padding: 0, border: "none", background: C.lino, aspectRatio: "1", borderRadius: 6, overflow: "hidden", cursor: "pointer" }}>
+            <img src={f.url} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}/>
+          </button>
+        ))}
+      </div>
+      {fotos && fotos.length === 0 && !estado && <div style={{ textAlign: "center", color: C.suave, fontSize: 17, marginTop: 6 }}>Todavía no hay fotos. ¡Sube la primera!</div>}
+      {!fotos && <div style={{ textAlign: "center", color: C.suave, fontSize: 17 }}>Cargando fotos…</div>}
+      {grande && (
+        <div onClick={() => setGrande(null)} style={{ position: "fixed", inset: 0, background: "rgba(28,31,25,.92)", display: "grid", placeItems: "center", zIndex: 50, padding: 12 }}>
+          <img src={grande} alt="" style={{ maxWidth: "100%", maxHeight: "86vh", borderRadius: 6 }}/>
+          <a href={grande} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}
+            style={{ position: "absolute", bottom: 22, color: C.marfil, fontFamily: F.palo, fontSize: 12, letterSpacing: ".14em", textDecoration: "none", border: `1px solid ${C.marfil}88`, borderRadius: 30, padding: "9px 18px" }}>ABRIR / GUARDAR</a>
+        </div>
+      )}
+    </Hoja>
+  );
+}

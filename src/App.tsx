@@ -29,6 +29,7 @@ const LunaMiel = lazy(() => import("./pantallas/luna/LunaMiel").then(m => ({ def
 const QRInvitados = lazy(() => import("./pantallas/QRInvitados").then(m => ({ default: m.QRInvitados })));
 const Juegos = lazy(() => import("./pantallas/juegos/Juegos").then(m => ({ default: m.Juegos })));
 const PanelAdmin = lazy(() => import("./pantallas/admin/PanelAdmin").then(m => ({ default: m.PanelAdmin })));
+const TuMesa = lazy(() => import("./pantallas/civil/PublicoCivil").then(m => ({ default: m.TuMesa })));
 const MesaInvitados = lazy(() => import("./pantallas/MesaInvitados").then(m => ({ default: m.MesaInvitados })));
 const SalaInvitado = lazy(() => import("./pantallas/juegos/EnGrupo").then(m => ({ default: m.SalaInvitado })));
 
@@ -88,6 +89,7 @@ export default function App() {
   }), []);
   const salir = () => { localStorage.removeItem("boda_acceso"); fijarBoda(""); setBoda(null); signOut(auth); };
 
+  if (qs.get("tumesa")) return <Suspense fallback={<Bienvenida/>}><TuMesa/></Suspense>;   // QR de la mesa de arrimo (boda civil)
   if (qrMesa) { fijarBoda(qs.get("b") || LEGADO); return <Suspense fallback={<Bienvenida/>}><MesaInvitados mesa={qrMesa}/></Suspense>; }
   if (qrSala) return (
     <div style={{ minHeight:"100vh", background:"linear-gradient(160deg,#fff5ee,#fde8d8)", padding:"16px 16px 40px" }}>
