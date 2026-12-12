@@ -8,43 +8,62 @@ import { Card } from "../../ui/base";
 // Montos para los dos, solo comida, Uber y entradas (hospedaje y vuelos ya están pagados).
 // ════════════════════════════════════════════════════════════════
 export const REAL_A_CLP = 195;   // tipo de cambio usado (octubre 2026)
-export type LunaParada = { id:string; texto:string; detalle?:string };
+export type LunaParada = { id:string; texto:string; detalle?:string; hora?:string };
 export type LunaDia = { id:string; fecha:string; dia:string; titulo:string; foto:string; relajo?:boolean; aviso?:string; paradas:LunaParada[]; gastos:[string,number][] };
+// Itinerario v2 (12-dic-2026): llegan el sábado 19 a las 17:00, el lunes 21 Diego tiene una prueba de 19:30 a 21:30
+// en el hotel y el jueves 24 hay que estar a las 6:00 en el aeropuerto (vuelo 9:30). Ids «i…» nuevos.
 export const LUNA_DIAS: LunaDia[] = [
-  { id:"d19", fecha:"19", dia:"Sábado", titulo:"Llegada y Lagoa da Conceição", foto:"lagoa",
+  { id:"d19", fecha:"19", dia:"Sábado", titulo:"Llegada", foto:"ponte",
     paradas:[
-      { id:"d19a", texto:"Llegar sin apuro y descansar" },
-      { id:"d19b", texto:"Atardecer en el mirador del Morro da Lagoa", detalle:"Gratis. La vista de la laguna y las dunas" },
-      { id:"d19c", texto:"Caminata por la orilla y cena en la Lagoa", detalle:"Sushi o mariscos" },
-    ], gastos:[["Uber aeropuerto",60],["Uber local",50],["Cena",250]] },
+      { id:"i19a", hora:"17:00", texto:"Aterrizaje en Florianópolis", detalle:"Migración y maletas: cuenten con una hora antes de salir" },
+      { id:"i19b", hora:"18:00", texto:"Uber al hotel, check-in y ducha" },
+      { id:"i19c", hora:"20:00", texto:"Cena tranquila cerca del hotel", detalle:"Primer brindis de casados, sin apuro: mañana se madruga" },
+    ], gastos:[["Uber aeropuerto",80],["Cena",250]] },
   { id:"d20", fecha:"20", dia:"Domingo", titulo:"Ilha do Campeche", foto:"campeche",
-    aviso:"Del 15 al 25 de diciembre el barco cuesta R$ 250 por persona. Cupo diario limitado: reservar con tiempo (R$ 50 de abono).",
+    aviso:"El barco sale del trapiche de Armação entre 9:00 y 13:00 y hay cupo diario: resérvenlo antes de viajar (APAAPS, WhatsApp +55 48 98430-4097). En alta temporada son unos R$ 180–250 por persona ida y vuelta.",
     paradas:[
-      { id:"d20a", texto:"Barco desde Armação a la isla", detalle:"Agua turquesa, arena blanca y senderos con grabados rupestres" },
-      { id:"d20b", texto:"Llevar agua, snacks y bloqueador", detalle:"En la isla hay poco y caro" },
-      { id:"d20c", texto:"Almuerzo en Armação y atardecer en Praia do Campeche" },
-    ], gastos:[["Barco (2)",500],["Uber",100],["Almuerzo",250],["Cena",280]] },
-  { id:"d21", fecha:"21", dia:"Lunes", titulo:"Día de relajo en pareja", foto:"jurere", relajo:true,
+      { id:"i20a", hora:"8:00", texto:"Uber a la Praia da Armação", detalle:"Lleguen temprano: los primeros barcos tienen la isla más vacía" },
+      { id:"i20b", hora:"9:00", texto:"Barco a la isla y playa hasta la tarde", detalle:"Agua turquesa y arena blanca. Sendero guiado a los grabados rupestres (se paga allá). Llevar agua, snacks y bloqueador: adentro hay poco y caro" },
+      { id:"i20c", hora:"16:00", texto:"Vuelta y almuerzo tardío en Armação o Matadeiro", detalle:"Pescado frito o «sequência de camarão» para dos" },
+      { id:"i20d", hora:"19:00", texto:"Atardecer en la Praia do Campeche y vuelta al hotel" },
+    ], gastos:[["Barco (2)",450],["Uber",130],["Almuerzo",250],["Snacks y agua",60]] },
+  { id:"d21", fecha:"21", dia:"Lunes", titulo:"Barra da Lagoa y la Lagoa", foto:"lagoa", relajo:true,
+    aviso:"Hoy Diego tiene la prueba de 19:30 a 21:30: a las 18:30 tienen que estar en el hotel. Por eso el día es cerca y sin horarios fijos. Revisen antes el wifi de la pieza.",
     paradas:[
-      { id:"d21a", texto:"Day spa para dos", detalle:"Estética Arlete, Pacote Vênus (R$ 665) · Zahra con ofurô (R$ 760) · Buddha Spa (R$ 694)" },
-      { id:"d21b", texto:"Tarde de playa tranquila en Jurerê Internacional", detalle:"Agua calma, sin olas" },
-      { id:"d21c", texto:"Ostras al atardecer en Santo Antônio de Lisboa", detalle:"La mejor puesta de sol de la isla" },
-    ], gastos:[["Spa",700],["Uber",100],["Almuerzo liviano",120],["Cena",280]] },
-  { id:"d22", fecha:"22", dia:"Martes", titulo:"Sur de la isla y dunas", foto:"dunas",
+      { id:"i21a", hora:"9:30", texto:"Barra da Lagoa: el canal y el pueblo de pescadores", detalle:"Se cruza el puente colgante al otro lado del canal" },
+      { id:"i21b", hora:"10:00", texto:"Sendero a la Prainha da Barra y las piscinas naturales", detalle:"Unos 20 minutos, gratis. Piscinas de agua calma entre las rocas para bañarse" },
+      { id:"i21c", hora:"13:00", texto:"Almuerzo de pescado en la Barra", detalle:"Los restoranes del canal son de los mejores en calidad y precio de la isla" },
+      { id:"i21d", hora:"15:30", texto:"Tarde en la Lagoa da Conceição", detalle:"Café o açaí en la orilla; si quieren, una pasada por el mirador del Morro da Lagoa" },
+      { id:"i21e", hora:"17:30", texto:"Uber de vuelta al hotel" },
+      { id:"i21f", hora:"18:45", texto:"Comida al hotel (iFood) y Diego listo para la prueba", detalle:"Prueba de 19:30 a 21:30. Camila: piscina o descanso" },
+    ], gastos:[["Uber",120],["Almuerzo",200],["Café o açaí",50],["Delivery",150]] },
+  { id:"d22", fecha:"22", dia:"Martes", titulo:"Itapema y Balneário Camboriú", foto:"camboriu",
+    aviso:"Lo mejor en calidad y precio es arrendar un auto por el día (desde unos R$ 150–220 más bencina y peaje): Itapema queda de pasada y no dependen de horarios. Con carnet chileno se puede manejar en Brasil. Sin auto: bus Catarinense desde la Rodoviária (unos R$ 50–60 por persona cada tramo, 1 h 30) directo a Camboriú.",
     paradas:[
-      { id:"d22a", texto:"Ribeirão da Ilha: casas de colores y ostras", detalle:"Ostradamus (R$ 120–200 p/p) o la «Ostretação» de Porto do Contrato (16 sabores para dos, R$ 119)" },
-      { id:"d22b", texto:"Sandboard en las Dunas da Joaquina", detalle:"R$ 30–50 la hora por tabla" },
-      { id:"d22c", texto:"Atardecer en Praia Mole" },
-    ], gastos:[["Almuerzo de ostras",300],["Sandboard",80],["Uber",140],["Cena",240]] },
-  { id:"d23", fecha:"23", dia:"Miércoles", titulo:"Centro y despedida", foto:"ponte",
+      { id:"i22a", hora:"8:00", texto:"Salida hacia el norte por la BR-101", detalle:"Unos 70 km hasta Itapema" },
+      { id:"i22b", hora:"9:15", texto:"Itapema: caminata por la Meia Praia y café", detalle:"Paseo costero largo, agua calma y mucho menos gente que Camboriú" },
+      { id:"i22c", hora:"11:00", texto:"Parque Unipraias: el bondinho sobre el mar", detalle:"Unos R$ 70–80 por persona. Sube al morro de Mata Atlântica (vista de toda la ciudad) y baja a la Praia de Laranjeiras. Tirolesa y trineo Youhooo se pagan aparte" },
+      { id:"i22d", hora:"13:00", texto:"Almuerzo y playa en Laranjeiras", detalle:"Vuelven a la ciudad en el mismo bondinho" },
+      { id:"i22e", hora:"16:00", texto:"Barra Sul, el molhe y la Avenida Atlântica", detalle:"Paseo por la costanera de los rascacielos; la rueda FG Big Wheel es opcional" },
+      { id:"i22f", hora:"18:30", texto:"Atardecer en el Cristo Luz o en el mirador y vuelta", detalle:"Llegan al hotel cerca de las 21:00" },
+    ], gastos:[["Auto 1 día",200],["Bencina y peaje",120],["Unipraias (2)",160],["Estacionamiento",40],["Almuerzo",250],["Comida en el camino",120]] },
+  { id:"d23", fecha:"23", dia:"Miércoles", titulo:"Jurerê, Ponta das Canas y despedida", foto:"jurere",
+    aviso:"Día de playa tranquila y cena de despedida temprano: mañana hay que salir del hotel a las 5:15. Dejen las maletas hechas antes de cenar.",
     paradas:[
-      { id:"d23a", texto:"Mercado Público", detalle:"Bolinhos de bacalhau en el Box 32" },
-      { id:"d23b", texto:"Ponte Hercílio Luz iluminada", detalle:"En diciembre el centro tiene decoración de Navidad" },
-      { id:"d23c", texto:"Cena de despedida", detalle:"En el lugar que más les haya gustado" },
-    ], gastos:[["Mercado",150],["Uber",80],["Cena",300]] },
+      { id:"i23a", hora:"9:30", texto:"Mañana en Jurerê Internacional", detalle:"Agua calma sin olas. Para el bolsillo, quedarse en el lado de Jurerê Tradicional en vez de los beach clubs" },
+      { id:"i23b", hora:"13:00", texto:"Ponta das Canas y Lagoinha do Norte", detalle:"Playa de pescadores, aguas calmas; desde el extremo se ve la Lagoinha. Almuerzo de pescado frente al mar" },
+      { id:"i23c", hora:"17:00", texto:"Maletas listas en el hotel" },
+      { id:"i23d", hora:"18:30", texto:"Cena de despedida con ostras al atardecer en Santo Antônio de Lisboa", detalle:"La mejor puesta de sol de la isla. Reservar mesa con vista" },
+      { id:"i23e", hora:"21:30", texto:"A dormir temprano" },
+    ], gastos:[["Uber",110],["Quitasol y sillas",80],["Almuerzo",220],["Cena de despedida",320]] },
   { id:"d24", fecha:"24", dia:"Jueves", titulo:"Vuelta a Chile", foto:"mercado",
-    paradas:[ { id:"d24a", texto:"Desayuno tranquilo y Uber al aeropuerto", detalle:"Pedirlo con tiempo: cerca de Navidad sube la demanda" } ],
-    gastos:[["Uber aeropuerto",70]] },
+    aviso:"Dejen el Uber o taxi agendado la noche anterior: es 24 de diciembre de madrugada y hay pocos autos.",
+    paradas:[
+      { id:"i24a", hora:"4:45", texto:"Despertar y check-out" },
+      { id:"i24b", hora:"5:15", texto:"Uber o taxi agendado al aeropuerto" },
+      { id:"i24c", hora:"6:00", texto:"En el aeropuerto: entrega de maletas y desayuno adentro" },
+      { id:"i24d", hora:"9:30", texto:"Vuelo a Chile" },
+    ], gastos:[["Uber aeropuerto",90],["Desayuno",80]] },
 ];
 // Checklist para antes de viajar (11-nov-2026). Los ids «r-…» viejos se mantienen: ya hay cosas marcadas.
 export type LunaCat = { id:string; titulo:string; icono:string; items:LunaParada[] };
@@ -64,10 +83,12 @@ export const LUNA_CHECKLIST: LunaCat[] = [
     { id:"c-pesos", texto:"Pesos chilenos para la vuelta", detalle:"Uber o estacionamiento al llegar a Santiago" },
   ]},
   { id:"reservas", titulo:"Reservas y tours", icono:"🎟️", items:[
-    { id:"r-barco", texto:"Barco a Ilha do Campeche (domingo 20)", detalle:"Abono de R$ 50; las fechas de diciembre se llenan" },
-    { id:"r-spa", texto:"Day spa para dos (lunes 21)" },
+    { id:"r-barco", texto:"Barco a Ilha do Campeche (domingo 20)", detalle:"Las fechas de diciembre se llenan: reservar por WhatsApp con APAAPS" },
+    { id:"c-auto", texto:"Auto arrendado para el martes 22 (Itapema y Camboriú)", detalle:"Retiro el martes temprano y devolución en la noche; revisar si piden tarjeta de crédito" },
+    { id:"c-prueba", texto:"Todo listo para la prueba del lunes 21 (19:30)", detalle:"Computador, cargador y wifi del hotel probado" },
+    { id:"c-uber24", texto:"Uber o taxi agendado para el jueves 24 a las 5:15" },
     { id:"c-traslado", texto:"Cómo llegar del aeropuerto al hospedaje", detalle:"Uber o transfer; tener la dirección escrita" },
-    { id:"c-cena", texto:"Reservar la cena de despedida (miércoles 23)", detalle:"Cerca de Navidad los lugares se llenan" },
+    { id:"c-cena", texto:"Reservar la cena de despedida en Santo Antônio (miércoles 23)", detalle:"Temprano y con vista al atardecer; cerca de Navidad se llenan" },
   ]},
   { id:"salud", titulo:"Salud", icono:"💊", items:[
     { id:"c-vacunas", texto:"Revisar las vacunas recomendadas para Brasil", detalle:"Consultar en un vacunatorio internacional con tiempo: la de fiebre amarilla hace efecto 10 días después" },
@@ -99,10 +120,13 @@ export const LUNA_CHECKLIST: LunaCat[] = [
 ];
 export type LunaPropio = { id:string; cat:string; texto:string };
 export const LUNA_EXTRAS: [string,string][] = [
-  ["Lagoinha do Leste","Una de las playas más lindas de la isla: unas 2 horas de sendero gratis desde Pântano do Sul."],
-  ["Beto Carrero World","A unas 2 horas: ocupa el día entero y la entrada va aparte."],
+  ["Bombinhas y Porto Belo","Al lado de Itapema, de camino a Camboriú: el agua más transparente de la zona (Praia de Bombas, Quatro Ilhas). Si el martes prefieren playa a ciudad, cambien Camboriú por esto."],
+  ["Ribeirão da Ilha","Casas de colores y las ostras más baratas de la isla (Porto do Contrato, «ostretação» para dos)."],
+  ["Dunas da Joaquina","Sandboard a unos R$ 30–50 la hora; queda pasando la Lagoa, cabe el lunes en la mañana."],
+  ["Mercado Público y Ponte Hercílio Luz","Si llueve un día: bolinhos de bacalhau en el centro y el puente iluminado de noche."],
+  ["Lagoinha do Leste","Una de las playas más lindas de la isla, pero son unas 2 horas de sendero desde Pântano do Sul."],
 ];
-export const LUNA_CREDITOS = "Fotos de Wikimedia Commons: Ezarate (Lagoa, CC BY-SA 4.0) · Luluhgomes (Campeche, CC BY-SA 4.0) · Rafael B. Mattei (Jurerê, CC BY-SA 3.0) · Anderson Schmitt (dunas, CC BY-SA 3.0) · Ricardo G. Faraco (Ponte, CC BY 3.0) · Prefeitura de Florianópolis (Mercado, CC BY 2.0) · Rafael A. Rojas (Ribeirão, CC BY-SA 4.0) · Santo Antônio de Lisboa (CC BY 2.5).";
+export const LUNA_CREDITOS = "Fotos de Wikimedia Commons: Ezarate (Lagoa, CC BY-SA 4.0) · Luluhgomes (Campeche, CC BY-SA 4.0) · Rafael B. Mattei (Jurerê, CC BY-SA 3.0) · Anderson Schmitt (dunas, CC BY-SA 3.0) · Ricardo G. Faraco (Ponte, CC BY 3.0) · Prefeitura de Florianópolis (Mercado, CC BY 2.0) · Rafael A. Rojas (Ribeirão, CC BY-SA 4.0) · Santo Antônio de Lisboa (CC BY 2.5) · Trustable (Camboriú, CC BY-SA 4.0).";
 export const reales = (n:number) => "R$ " + n.toLocaleString("es-CL");
 
 export function LunaCivil({ hechos, onToggle, propios, onPropios }: { hechos:string[]; onToggle:(id:string)=>void; propios:LunaPropio[]; onPropios:(l:LunaPropio[])=>void }) {
@@ -125,7 +149,7 @@ export function LunaCivil({ hechos, onToggle, propios, onPropios }: { hechos:str
         style={{ display:"flex", gap:10, alignItems:"flex-start", width:"100%", textAlign:"left" as const, background:"transparent", border:"none", padding:"7px 0", cursor:"pointer", fontFamily:"inherit" }}>
         <span style={{ width:20, height:20, borderRadius:6, flexShrink:0, marginTop:1, border:`1.5px solid ${ok?color:"#e0cbb6"}`, background:ok?color:"#fff", color:"#fff", fontSize:12, fontWeight:900, display:"flex", alignItems:"center", justifyContent:"center" }}>{ok?"✓":""}</span>
         <span style={{ flex:1 }}>
-          <span style={{ display:"block", fontSize:13, fontWeight:700, color:ok?"#b8a493":"#5c3d2e", textDecoration:ok?"line-through":"none" }}>{p.texto}</span>
+          <span style={{ display:"block", fontSize:13, fontWeight:700, color:ok?"#b8a493":"#5c3d2e", textDecoration:ok?"line-through":"none" }}>{p.hora && <span style={{ fontVariantNumeric:"tabular-nums", color:ok?"#c9b8a8":"#c46a3a", marginRight:6 }}>{p.hora}</span>}{p.texto}</span>
           {p.detalle && <span style={{ display:"block", fontSize:11, color:"#a07855", lineHeight:1.45, marginTop:1 }}>{p.detalle}</span>}
         </span>
       </button>
@@ -207,15 +231,15 @@ export function LunaCivil({ hechos, onToggle, propios, onPropios }: { hechos:str
               <div style={{ position:"absolute" as const, left:14, bottom:10, right:14, display:"flex", alignItems:"flex-end", gap:10, color:"#fff" }}>
                 <div style={{ fontSize:34, fontWeight:900, lineHeight:.9 }}>{d.fecha}</div>
                 <div style={{ flex:1 }}>
-                  <div style={{ fontSize:9.5, letterSpacing:"0.14em", fontWeight:700, opacity:.9 }}>{d.dia.toUpperCase()}{d.relajo?" · 💆 RELAJO":""}</div>
+                  <div style={{ fontSize:9.5, letterSpacing:"0.14em", fontWeight:700, opacity:.9 }}>{d.dia.toUpperCase()}{d.relajo?" · 📝 PRUEBA 19:30":""}</div>
                   <div style={{ fontSize:15, fontWeight:800, lineHeight:1.2 }}>{d.titulo}</div>
                 </div>
                 <div style={{ fontSize:10, fontWeight:800, background:"rgba(255,255,255,.22)", borderRadius:20, padding:"3px 9px" }}>{hechasDia}/{d.paradas.length}</div>
               </div>
             </div>
             <div style={{ padding:"8px 16px 14px" }}>
+              {d.aviso && <div style={{ fontSize:11, color:"#8c4820", background:"#fff3ea", borderLeft:"3px solid #d9734e", borderRadius:6, padding:"7px 10px", margin:"8px 0 4px", lineHeight:1.45 }}>{d.aviso}</div>}
               {d.paradas.map(p=>fila(p, d.relajo?"#d9734e":"#c9956a"))}
-              {d.aviso && <div style={{ fontSize:11, color:"#8c4820", background:"#fff3ea", borderLeft:"3px solid #d9734e", borderRadius:6, padding:"7px 10px", margin:"6px 0 4px", lineHeight:1.45 }}>{d.aviso}</div>}
               <div style={{ display:"flex", flexWrap:"wrap" as const, gap:6, marginTop:8, paddingTop:9, borderTop:"1px dashed #ecdccb", alignItems:"center" }}>
                 {d.gastos.map(([n,m])=>(
                   <span key={n} style={{ fontSize:10, color:"#a07855", background:"#fdf8f3", borderRadius:20, padding:"3px 9px" }}>{n} <strong style={{ color:"#5c3d2e" }}>{reales(m)}</strong></span>
@@ -238,7 +262,7 @@ export function LunaCivil({ hechos, onToggle, propios, onPropios }: { hechos:str
         ))}
         <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, color:"#a07855", padding:"7px 0" }}><span>Subtotal</span><span>{reales(subtotal)} · {fmt(subtotal*REAL_A_CLP)}</span></div>
         <div style={{ display:"flex", justifyContent:"space-between", fontSize:14, fontWeight:900, color:"#c9956a" }}><span>Con 10% de colchón</span><span>≈ {fmt(conColchon*REAL_A_CLP)}</span></div>
-        <div style={{ fontSize:10, color:"#c4a882", marginTop:6 }}>Solo comida, Uber y entradas. Precios de la temporada 2025: para 2026 pueden subir un poco.</div>
+        <div style={{ fontSize:10, color:"#c4a882", marginTop:6 }}>Solo comida, Uber y entradas. Hospedaje y vuelos ya pagados. Precios aproximados de diciembre: confirmar el barco y el auto al reservar.</div>
       </Card>
 
       {/* Ribeirão y extras */}
