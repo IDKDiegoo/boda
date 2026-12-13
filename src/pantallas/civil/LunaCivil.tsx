@@ -11,7 +11,7 @@ export const REAL_A_CLP = 195;   // tipo de cambio usado (octubre 2026)
 export type LunaParada = { id:string; texto:string; detalle?:string; hora?:string };
 export type LunaDia = { id:string; fecha:string; dia:string; titulo:string; foto:string; relajo?:boolean; aviso?:string; paradas:LunaParada[]; gastos:[string,number][] };
 // Itinerario v2 (12-dic-2026): llegan el sábado 19 a las 17:00, el lunes 21 Diego tiene una prueba de 19:30 a 21:30
-// en el hotel y el jueves 24 hay que estar a las 6:00 en el aeropuerto (vuelo 9:30). Ids «i…» nuevos.
+// en el hotel y el jueves 24 hay que estar a las 18:00 en el aeropuerto (vuelo 21:30). Ids «i…» nuevos.
 export const LUNA_DIAS: LunaDia[] = [
   { id:"d19", fecha:"19", dia:"Sábado", titulo:"Llegada", foto:"ponte",
     paradas:[
@@ -48,22 +48,23 @@ export const LUNA_DIAS: LunaDia[] = [
       { id:"i22f", hora:"18:30", texto:"Atardecer en el Cristo Luz o en el mirador y vuelta", detalle:"Llegan al hotel cerca de las 21:00" },
     ], gastos:[["Auto 1 día",200],["Bencina y peaje",120],["Unipraias (2)",160],["Estacionamiento",40],["Almuerzo",250],["Comida en el camino",120]] },
   { id:"d23", fecha:"23", dia:"Miércoles", titulo:"Jurerê, Ponta das Canas y despedida", foto:"jurere",
-    aviso:"Día de playa tranquila y cena de despedida temprano: mañana hay que salir del hotel a las 5:15. Dejen las maletas hechas antes de cenar.",
     paradas:[
       { id:"i23a", hora:"9:30", texto:"Mañana en Jurerê Internacional", detalle:"Agua calma sin olas. Para el bolsillo, quedarse en el lado de Jurerê Tradicional en vez de los beach clubs" },
       { id:"i23b", hora:"13:00", texto:"Ponta das Canas y Lagoinha do Norte", detalle:"Playa de pescadores, aguas calmas; desde el extremo se ve la Lagoinha. Almuerzo de pescado frente al mar" },
-      { id:"i23c", hora:"17:00", texto:"Maletas listas en el hotel" },
-      { id:"i23d", hora:"18:30", texto:"Cena de despedida con ostras al atardecer en Santo Antônio de Lisboa", detalle:"La mejor puesta de sol de la isla. Reservar mesa con vista" },
-      { id:"i23e", hora:"21:30", texto:"A dormir temprano" },
+      { id:"i23c", hora:"17:00", texto:"Vuelta al hotel a descansar y arreglarse" },
+      { id:"i23d", hora:"18:45", texto:"Cena de despedida con ostras al atardecer en Santo Antônio de Lisboa", detalle:"La mejor puesta de sol de la isla (cerca de las 19:30). Reservar mesa con vista" },
     ], gastos:[["Uber",110],["Quitasol y sillas",80],["Almuerzo",220],["Cena de despedida",320]] },
-  { id:"d24", fecha:"24", dia:"Jueves", titulo:"Vuelta a Chile", foto:"mercado",
-    aviso:"Dejen el Uber o taxi agendado la noche anterior: es 24 de diciembre de madrugada y hay pocos autos.",
+  { id:"d24", fecha:"24", dia:"Jueves", titulo:"Centro, Ribeirão da Ilha y vuelta", foto:"ribeirao",
+    aviso:"Es 24 de diciembre: muchos lugares cierran temprano. Confirmen el horario del Mercado y del restorán. Pidan dejar las maletas en el hotel después del check-out.",
     paradas:[
-      { id:"i24a", hora:"4:45", texto:"Despertar y check-out" },
-      { id:"i24b", hora:"5:15", texto:"Uber o taxi agendado al aeropuerto" },
-      { id:"i24c", hora:"6:00", texto:"En el aeropuerto: entrega de maletas y desayuno adentro" },
-      { id:"i24d", hora:"9:30", texto:"Vuelo a Chile" },
-    ], gastos:[["Uber aeropuerto",90],["Desayuno",80]] },
+      { id:"j24a", hora:"9:00", texto:"Desayuno, maletas listas y check-out", detalle:"Dejan las maletas guardadas en la recepción" },
+      { id:"j24b", hora:"10:00", texto:"Mercado Público y Ponte Hercílio Luz", detalle:"Bolinhos de bacalhau en el Box 32 y la Rua Felipe Schmidt con decoración de Navidad" },
+      { id:"j24c", hora:"13:00", texto:"Almuerzo de ostras en Ribeirão da Ilha", detalle:"Casas de colores frente al mar, a 15 minutos del aeropuerto. Ostradamus o la «ostretação» de Porto do Contrato" },
+      { id:"j24d", hora:"16:00", texto:"Vuelta al hotel por las maletas" },
+      { id:"j24e", hora:"17:15", texto:"Uber al aeropuerto", detalle:"Pídanlo con margen: en Nochebuena hay menos autos" },
+      { id:"j24f", hora:"18:00", texto:"En el aeropuerto" },
+      { id:"j24g", hora:"21:30", texto:"Vuelo a Chile" },
+    ], gastos:[["Mercado",120],["Almuerzo de ostras",260],["Uber",150],["Comida en el aeropuerto",100]] },
 ];
 // Checklist para antes de viajar (11-nov-2026). Los ids «r-…» viejos se mantienen: ya hay cosas marcadas.
 export type LunaCat = { id:string; titulo:string; icono:string; items:LunaParada[] };
@@ -86,7 +87,7 @@ export const LUNA_CHECKLIST: LunaCat[] = [
     { id:"r-barco", texto:"Barco a Ilha do Campeche (domingo 20)", detalle:"Las fechas de diciembre se llenan: reservar por WhatsApp con APAAPS" },
     { id:"c-auto", texto:"Auto arrendado para el martes 22 (Itapema y Camboriú)", detalle:"Retiro el martes temprano y devolución en la noche; revisar si piden tarjeta de crédito" },
     { id:"c-prueba", texto:"Todo listo para la prueba del lunes 21 (19:30)", detalle:"Computador, cargador y wifi del hotel probado" },
-    { id:"c-uber24", texto:"Uber o taxi agendado para el jueves 24 a las 5:15" },
+    { id:"c-uber24b", texto:"Pedir dejar las maletas en el hotel el jueves 24 después del check-out", detalle:"Y el Uber al aeropuerto a las 17:15" },
     { id:"c-traslado", texto:"Cómo llegar del aeropuerto al hospedaje", detalle:"Uber o transfer; tener la dirección escrita" },
     { id:"c-cena", texto:"Reservar la cena de despedida en Santo Antônio (miércoles 23)", detalle:"Temprano y con vista al atardecer; cerca de Navidad se llenan" },
   ]},
@@ -121,9 +122,8 @@ export const LUNA_CHECKLIST: LunaCat[] = [
 export type LunaPropio = { id:string; cat:string; texto:string };
 export const LUNA_EXTRAS: [string,string][] = [
   ["Bombinhas y Porto Belo","Al lado de Itapema, de camino a Camboriú: el agua más transparente de la zona (Praia de Bombas, Quatro Ilhas). Si el martes prefieren playa a ciudad, cambien Camboriú por esto."],
-  ["Ribeirão da Ilha","Casas de colores y las ostras más baratas de la isla (Porto do Contrato, «ostretação» para dos)."],
   ["Dunas da Joaquina","Sandboard a unos R$ 30–50 la hora; queda pasando la Lagoa, cabe el lunes en la mañana."],
-  ["Mercado Público y Ponte Hercílio Luz","Si llueve un día: bolinhos de bacalhau en el centro y el puente iluminado de noche."],
+  ["Ponte Hercílio Luz de noche","El puente iluminado; se puede ver al pasar el miércoles o el sábado si llegan con ánimo."],
   ["Lagoinha do Leste","Una de las playas más lindas de la isla, pero son unas 2 horas de sendero desde Pântano do Sul."],
 ];
 export const LUNA_CREDITOS = "Fotos de Wikimedia Commons: Ezarate (Lagoa, CC BY-SA 4.0) · Luluhgomes (Campeche, CC BY-SA 4.0) · Rafael B. Mattei (Jurerê, CC BY-SA 3.0) · Anderson Schmitt (dunas, CC BY-SA 3.0) · Ricardo G. Faraco (Ponte, CC BY 3.0) · Prefeitura de Florianópolis (Mercado, CC BY 2.0) · Rafael A. Rojas (Ribeirão, CC BY-SA 4.0) · Santo Antônio de Lisboa (CC BY 2.5) · Trustable (Camboriú, CC BY-SA 4.0).";
