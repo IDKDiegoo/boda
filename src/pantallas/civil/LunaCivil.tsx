@@ -22,7 +22,7 @@ export const LUNA_DIAS: LunaDia[] = [
   { id:"d20", fecha:"20", dia:"Domingo", titulo:"Ilha do Campeche", foto:"campeche",
     aviso:"El barco sale del trapiche de Armação entre 9:00 y 13:00 y hay cupo diario: resérvenlo antes de viajar (APAAPS, WhatsApp +55 48 98430-4097). En alta temporada son unos R$ 180–250 por persona ida y vuelta.",
     paradas:[
-      { id:"i20a", hora:"8:00", texto:"Uber a la Praia da Armação", detalle:"Lleguen temprano: los primeros barcos tienen la isla más vacía" },
+      { id:"i20a", hora:"8:00", texto:"Desayuno en el hotel y Uber a la Praia da Armação", detalle:"Desayunen temprano: los primeros barcos tienen la isla más vacía" },
       { id:"i20b", hora:"9:00", texto:"Barco a la isla y playa hasta la tarde", detalle:"Agua turquesa y arena blanca. Sendero guiado a los grabados rupestres (se paga allá). Llevar agua, snacks y bloqueador: adentro hay poco y caro" },
       { id:"i20c", hora:"16:00", texto:"Vuelta y almuerzo tardío en Armação o Matadeiro", detalle:"Pescado frito o «sequência de camarão» para dos" },
       { id:"i20d", hora:"19:00", texto:"Atardecer en la Praia do Campeche y vuelta al hotel" },
@@ -40,7 +40,7 @@ export const LUNA_DIAS: LunaDia[] = [
   { id:"d22", fecha:"22", dia:"Martes", titulo:"Itapema y Balneário Camboriú", foto:"camboriu",
     aviso:"Lo mejor en calidad y precio es arrendar un auto por el día (desde unos R$ 150–220 más bencina y peaje): Itapema queda de pasada y no dependen de horarios. Con carnet chileno se puede manejar en Brasil. Sin auto: bus Catarinense desde la Rodoviária (unos R$ 50–60 por persona cada tramo, 1 h 30) directo a Camboriú.",
     paradas:[
-      { id:"i22a", hora:"8:00", texto:"Salida hacia el norte por la BR-101", detalle:"Unos 70 km hasta Itapema" },
+      { id:"i22a", hora:"8:00", texto:"Desayuno en el hotel y salida hacia el norte por la BR-101", detalle:"Unos 70 km hasta Itapema" },
       { id:"i22b", hora:"9:15", texto:"Itapema: caminata por la Meia Praia y café", detalle:"Paseo costero largo, agua calma y mucho menos gente que Camboriú" },
       { id:"i22c", hora:"11:00", texto:"Parque Unipraias: el bondinho sobre el mar", detalle:"Unos R$ 70–80 por persona. Sube al morro de Mata Atlântica (vista de toda la ciudad) y baja a la Praia de Laranjeiras. Tirolesa y trineo Youhooo se pagan aparte" },
       { id:"i22d", hora:"13:00", texto:"Almuerzo y playa en Laranjeiras", detalle:"Vuelven a la ciudad en el mismo bondinho" },
@@ -57,7 +57,7 @@ export const LUNA_DIAS: LunaDia[] = [
   { id:"d24", fecha:"24", dia:"Jueves", titulo:"Centro, Ribeirão da Ilha y vuelta", foto:"ribeirao",
     aviso:"Es 24 de diciembre: muchos lugares cierran temprano. Confirmen el horario del Mercado y del restorán. Pidan dejar las maletas en el hotel después del check-out.",
     paradas:[
-      { id:"j24a", hora:"9:00", texto:"Desayuno, maletas listas y check-out", detalle:"Dejan las maletas guardadas en la recepción" },
+      { id:"j24a", hora:"9:00", texto:"Desayuno en el hotel, maletas listas y check-out", detalle:"Dejan las maletas guardadas en la recepción" },
       { id:"j24b", hora:"10:00", texto:"Mercado Público y Ponte Hercílio Luz", detalle:"Bolinhos de bacalhau en el Box 32 y la Rua Felipe Schmidt con decoración de Navidad" },
       { id:"j24c", hora:"13:00", texto:"Almuerzo de ostras en Ribeirão da Ilha", detalle:"Casas de colores frente al mar, a 15 minutos del aeropuerto. Ostradamus o la «ostretação» de Porto do Contrato" },
       { id:"j24d", hora:"16:00", texto:"Vuelta al hotel por las maletas" },
@@ -262,7 +262,7 @@ export function LunaCivil({ hechos, onToggle, propios, onPropios }: { hechos:str
         ))}
         <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, color:"#a07855", padding:"7px 0" }}><span>Subtotal</span><span>{reales(subtotal)} · {fmt(subtotal*REAL_A_CLP)}</span></div>
         <div style={{ display:"flex", justifyContent:"space-between", fontSize:14, fontWeight:900, color:"#c9956a" }}><span>Con 10% de colchón</span><span>≈ {fmt(conColchon*REAL_A_CLP)}</span></div>
-        <div style={{ fontSize:10, color:"#c4a882", marginTop:6 }}>Solo comida, Uber y entradas. Hospedaje y vuelos ya pagados. Precios aproximados de diciembre: confirmar el barco y el auto al reservar.</div>
+        <div style={{ fontSize:10, color:"#c4a882", marginTop:6 }}>Almuerzos, cenas, transporte y entradas. Hospedaje y vuelos ya pagados; el desayuno viene incluido en el hotel. Precios aproximados de diciembre: confirmar el barco y el auto al reservar.</div>
       </Card>
 
       {/* Ribeirão y extras */}
