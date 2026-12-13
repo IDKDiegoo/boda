@@ -10,12 +10,12 @@ import { Card } from "../../ui/base";
 export const REAL_A_CLP = 195;   // tipo de cambio usado (octubre 2026)
 export type LunaParada = { id:string; texto:string; detalle?:string; hora?:string };
 export type LunaDia = { id:string; fecha:string; dia:string; titulo:string; foto:string; relajo?:boolean; aviso?:string; paradas:LunaParada[]; gastos:[string,number][] };
-// Itinerario v2 (12-dic-2026): llegan el sábado 19 a las 17:00, el lunes 21 Diego tiene una prueba de 19:30 a 21:30
-// en el hotel y el jueves 24 hay que estar a las 18:00 en el aeropuerto (vuelo 21:30). Ids «i…» nuevos.
+// Itinerario v2 (13-dic-2026, con los vuelos reales LA722 / LA723): llegan el sábado 19 a las 16:50, el lunes 21 Diego tiene una prueba de 19:30 a 21:30
+// en el hotel y el jueves 24 el vuelo sale a las 17:55 (aeropuerto a las 15:00). Ids «i…» nuevos.
 export const LUNA_DIAS: LunaDia[] = [
   { id:"d19", fecha:"19", dia:"Sábado", titulo:"Llegada", foto:"ponte",
     paradas:[
-      { id:"i19a", hora:"17:00", texto:"Aterrizaje en Florianópolis", detalle:"Migración y maletas: cuenten con una hora antes de salir" },
+      { id:"i19a", hora:"16:50", texto:"Aterrizaje en Florianópolis (LATAM LA722)", detalle:"Sale de Santiago a las 13:33. Migración y maletas: cuenten con una hora antes de salir" },
       { id:"i19b", hora:"18:00", texto:"Uber al hotel, check-in y ducha" },
       { id:"i19c", hora:"20:00", texto:"Cena tranquila cerca del hotel", detalle:"Primer brindis de casados, sin apuro: mañana se madruga" },
     ], gastos:[["Uber aeropuerto",80],["Cena",250]] },
@@ -54,17 +54,17 @@ export const LUNA_DIAS: LunaDia[] = [
       { id:"i23c", hora:"17:00", texto:"Vuelta al hotel a descansar y arreglarse" },
       { id:"i23d", hora:"18:45", texto:"Cena de despedida con ostras al atardecer en Santo Antônio de Lisboa", detalle:"La mejor puesta de sol de la isla (cerca de las 19:30). Reservar mesa con vista" },
     ], gastos:[["Uber",110],["Quitasol y sillas",80],["Almuerzo",220],["Cena de despedida",320]] },
-  { id:"d24", fecha:"24", dia:"Jueves", titulo:"Centro, Ribeirão da Ilha y vuelta", foto:"ribeirao",
-    aviso:"Es 24 de diciembre: muchos lugares cierran temprano. Confirmen el horario del Mercado y del restorán. Pidan dejar las maletas en el hotel después del check-out.",
+  { id:"d24", fecha:"24", dia:"Jueves", titulo:"Centro y vuelta a Chile", foto:"mercado",
+    aviso:"El vuelo LATAM LA723 sale a las 17:55 y llega a Santiago a las 21:35. Es internacional: estar en el aeropuerto a las 15:00. Es 24 de diciembre, así que confirmen el horario del Mercado y pidan guardar las maletas en el hotel.",
     paradas:[
-      { id:"j24a", hora:"9:00", texto:"Desayuno en el hotel, maletas listas y check-out", detalle:"Dejan las maletas guardadas en la recepción" },
-      { id:"j24b", hora:"10:00", texto:"Mercado Público y Ponte Hercílio Luz", detalle:"Bolinhos de bacalhau en el Box 32 y la Rua Felipe Schmidt con decoración de Navidad" },
-      { id:"j24c", hora:"13:00", texto:"Almuerzo de ostras en Ribeirão da Ilha", detalle:"Casas de colores frente al mar, a 15 minutos del aeropuerto. Ostradamus o la «ostretação» de Porto do Contrato" },
-      { id:"j24d", hora:"16:00", texto:"Vuelta al hotel por las maletas" },
-      { id:"j24e", hora:"17:15", texto:"Uber al aeropuerto", detalle:"Pídanlo con margen: en Nochebuena hay menos autos" },
-      { id:"j24f", hora:"18:00", texto:"En el aeropuerto" },
-      { id:"j24g", hora:"21:30", texto:"Vuelo a Chile" },
-    ], gastos:[["Mercado",120],["Almuerzo de ostras",260],["Uber",150],["Comida en el aeropuerto",100]] },
+      { id:"k24a", hora:"8:30", texto:"Desayuno en el hotel, maletas listas y check-out", detalle:"Dejan las maletas guardadas en la recepción" },
+      { id:"k24b", hora:"9:30", texto:"Mercado Público y Ponte Hercílio Luz", detalle:"Paseo por el centro con decoración de Navidad" },
+      { id:"k24c", hora:"12:00", texto:"Almuerzo en el Mercado", detalle:"Bolinhos de bacalhau en el Box 32 o pescado en los restoranes del Mercado" },
+      { id:"k24d", hora:"13:30", texto:"Vuelta al hotel por las maletas" },
+      { id:"k24e", hora:"14:15", texto:"Uber al aeropuerto", detalle:"Pídanlo con margen: en Nochebuena hay menos autos" },
+      { id:"k24f", hora:"15:00", texto:"En el aeropuerto: check-in y entrega de maletas" },
+      { id:"k24g", hora:"17:55", texto:"Vuelo a Chile (LATAM LA723)", detalle:"Llegan a Santiago a las 21:35, justo para la Nochebuena" },
+    ], gastos:[["Mercado y almuerzo",230],["Uber",150],["Snack en el aeropuerto",60]] },
 ];
 // Checklist para antes de viajar (11-nov-2026). Los ids «r-…» viejos se mantienen: ya hay cosas marcadas.
 export type LunaCat = { id:string; titulo:string; icono:string; items:LunaParada[] };
@@ -87,7 +87,7 @@ export const LUNA_CHECKLIST: LunaCat[] = [
     { id:"r-barco", texto:"Barco a Ilha do Campeche (domingo 20)", detalle:"Las fechas de diciembre se llenan: reservar por WhatsApp con APAAPS" },
     { id:"c-auto", texto:"Auto arrendado para el martes 22 (Itapema y Camboriú)", detalle:"Retiro el martes temprano y devolución en la noche; revisar si piden tarjeta de crédito" },
     { id:"c-prueba", texto:"Todo listo para la prueba del lunes 21 (19:30)", detalle:"Computador, cargador y wifi del hotel probado" },
-    { id:"c-uber24b", texto:"Pedir dejar las maletas en el hotel el jueves 24 después del check-out", detalle:"Y el Uber al aeropuerto a las 17:15" },
+    { id:"c-uber24c", texto:"Pedir dejar las maletas en el hotel el jueves 24 después del check-out", detalle:"Y el Uber al aeropuerto a las 14:15 (vuelo 17:55)" },
     { id:"c-traslado", texto:"Cómo llegar del aeropuerto al hospedaje", detalle:"Uber o transfer; tener la dirección escrita" },
     { id:"c-cena", texto:"Reservar la cena de despedida en Santo Antônio (miércoles 23)", detalle:"Temprano y con vista al atardecer; cerca de Navidad se llenan" },
   ]},
@@ -123,6 +123,7 @@ export type LunaPropio = { id:string; cat:string; texto:string };
 export const LUNA_EXTRAS: [string,string][] = [
   ["Bombinhas y Porto Belo","Al lado de Itapema, de camino a Camboriú: el agua más transparente de la zona (Praia de Bombas, Quatro Ilhas). Si el martes prefieren playa a ciudad, cambien Camboriú por esto."],
   ["Dunas da Joaquina","Sandboard a unos R$ 30–50 la hora; queda pasando la Lagoa, cabe el lunes en la mañana."],
+  ["Ribeirão da Ilha","Casas de colores y las ostras más baratas de la isla (Porto do Contrato, «ostretação» para dos). Cabe el lunes en vez de la Lagoa o en una tarde libre."],
   ["Ponte Hercílio Luz de noche","El puente iluminado; se puede ver al pasar el miércoles o el sábado si llegan con ánimo."],
   ["Lagoinha do Leste","Una de las playas más lindas de la isla, pero son unas 2 horas de sendero desde Pântano do Sul."],
 ];
