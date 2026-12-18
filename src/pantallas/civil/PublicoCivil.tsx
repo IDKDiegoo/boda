@@ -49,7 +49,7 @@ const CUENTA: [string, string][] = [
   ["Nombre", "Camila Belen Riquelme Navarrete"], ["RUT", "20.550.178-9"], ["Banco", "Banco Santander"],
   ["Tipo de cuenta", "Cuenta Vista"], ["N° de cuenta", "0 070 33 64304 1"], ["Correo", "c.riquelmen20@gmail.com"],
 ];
-function Regalo() {
+export function Regalo() {
   const [copiado, setCopiado] = useState(false);
   const copiar = async () => {
     const t = CUENTA.map(([k, v]) => `${k}: ${v}`).join("\n");
@@ -225,6 +225,7 @@ export function AlbumCivil({ mesa, onVolver }: { mesa?: number; onVolver?: () =>
             style={{ position: "absolute", bottom: 22, color: C.marfil, fontFamily: F.palo, fontSize: 12, letterSpacing: ".14em", textDecoration: "none", border: `1px solid ${C.marfil}88`, borderRadius: 30, padding: "9px 18px" }}>ABRIR / GUARDAR</a>
         </div>
       )}
+      <Regalo/>
     </Hoja>
   );
 }

@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { conParametro } from "../base/rutas";
+import { LEGADO, bodaActual } from "../base/firebase";
 import { Cargando, Logo, S } from "../ui/base";
 import { CartaGiro, EstilosJuego, IconoJuego, TarjetaJuego, Boton, confeti, guardarLocal, leerLista, vibrar } from "./juegos/comun";
 import { MISIONES_MESA } from "./juegos/contenido";
@@ -9,6 +10,7 @@ import { JuegoSala } from "./juegos/sala";
 const Bingo = lazy(() => import("./juegos/Fiesta").then(m => ({ default: m.Bingo })));
 const CazaFotos = lazy(() => import("./juegos/Fiesta").then(m => ({ default: m.CazaFotos })));
 const AlbumCivil = lazy(() => import("./civil/PublicoCivil").then(m => ({ default: m.AlbumCivil })));
+const Regalo = lazy(() => import("./civil/PublicoCivil").then(m => ({ default: m.Regalo })));
 const Fotos = lazy(() => import("./Fotos").then(m => ({ default: m.Fotos })));
 
 // ═══════════════════════════════════════════════════════════════════
@@ -81,6 +83,9 @@ export function MesaInvitados({ mesa }: { mesa: number }) {
           <Logo tam={34}/><div style={{ fontFamily: "var(--titulo)", fontSize: 21, fontWeight: 600, color: "#3b2a21" }}>My Wedding</div>
         </div>
         <Suspense fallback={<Cargando/>}>{cuerpo}</Suspense>
+        {bodaActual() === LEGADO && !sala && (   // boda civil de Diego y Camila: datos para el regalo al final
+          <Suspense fallback={null}><div style={{ marginTop: 18, background: "#f8f6f0", borderRadius: 22, padding: "2px 18px 22px", color: "#2c3027", fontFamily: '"Cormorant Garamond",Georgia,serif' }}><Regalo/></div></Suspense>
+        )}
       </div>
     </div>
   );
