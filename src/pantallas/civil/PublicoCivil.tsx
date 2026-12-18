@@ -44,6 +44,39 @@ const Divisor = () => (
   </svg>
 );
 
+// Datos para transferir un regalo (al final de «Encuentra tu mesa»).
+const CUENTA: [string, string][] = [
+  ["Nombre", "Camila Belen Riquelme Navarrete"], ["RUT", "20.550.178-9"], ["Banco", "Banco Santander"],
+  ["Tipo de cuenta", "Cuenta Vista"], ["N° de cuenta", "0 070 33 64304 1"], ["Correo", "c.riquelmen20@gmail.com"],
+];
+function Regalo() {
+  const [copiado, setCopiado] = useState(false);
+  const copiar = async () => {
+    const t = CUENTA.map(([k, v]) => `${k}: ${v}`).join("\n");
+    try { await navigator.clipboard.writeText(t); }
+    catch { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+    setCopiado(true); setTimeout(() => setCopiado(false), 2500);
+  };
+  return (
+    <div style={{ marginTop: 34, textAlign: "center" }}>
+      <Divisor/>
+      <div style={{ fontFamily: F.mano, fontSize: 34, color: C.salviaOsc, lineHeight: 1.15 }}>Un regalo</div>
+      <div style={{ fontSize: 18, fontWeight: 500, margin: "6px auto 14px", maxWidth: 400 }}>Tu compañía es nuestro mejor regalo. Si además quieres hacernos un presente, puedes transferir a:</div>
+      <div style={{ background: "#fffdf8", border: `1px solid ${C.salvia}66`, borderRadius: 10, padding: "14px 18px", textAlign: "left" }}>
+        {CUENTA.map(([k, v]) => (
+          <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderBottom: `1px solid ${C.lino}` }}>
+            <span style={{ fontFamily: F.palo, fontSize: 11, letterSpacing: ".1em", textTransform: "uppercase", color: C.suave, paddingTop: 4 }}>{k}</span>
+            <span style={{ fontSize: 18, fontWeight: 600, textAlign: "right", wordBreak: "break-word" }}>{v}</span>
+          </div>
+        ))}
+        <button onClick={copiar} style={{ display: "block", width: "100%", marginTop: 12, padding: "12px", background: C.salviaOsc, color: C.marfil, border: "none", borderRadius: 30, fontFamily: F.palo, fontSize: 12, letterSpacing: ".12em", textTransform: "uppercase", cursor: "pointer" }}>
+          {copiado ? "¡Datos copiados!" : "Copiar datos"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ─────────────────────────── Encuentra tu mesa ───────────────────────────
 export function TuMesa() {
   const [datos, setDatos] = useState<MesasPublico | null>(null);
@@ -79,6 +112,7 @@ export function TuMesa() {
             Buscar a otra persona
           </button>
         </div>
+        <Regalo/>
       </Hoja>
     );
   }
@@ -107,6 +141,7 @@ export function TuMesa() {
           </button>
         ))}
       </div>
+      <Regalo/>
     </Hoja>
   );
 }
