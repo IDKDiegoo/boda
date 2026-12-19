@@ -6,7 +6,7 @@
 // ════════════════════════════════════════════════════════════════
 import { useEffect, useMemo, useRef, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
-import { getDownloadURL, listAll, ref, uploadBytes } from "firebase/storage";
+import { listAll, ref, uploadBytes } from "firebase/storage";
 import { db, stor } from "../../base/firebase";
 import { MesasPublico, MesaPublica, normal } from "./mesasPublico";
 
@@ -148,6 +148,7 @@ export function TuMesa() {
 
 // ─────────────────────────── Álbum para todos ───────────────────────────
 const CARPETA = "album-civil";
+const urlPublica = (ruta: string) => `https://firebasestorage.googleapis.com/v0/b/${stor.app.options.storageBucket}/o/${encodeURIComponent(ruta)}?alt=media`;
 
 function comprimir(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
@@ -169,27 +170,38 @@ export function AlbumCivil({ mesa, onVolver }: { mesa?: number; onVolver?: () =>
   const [grande, setGrande] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
+  const [mostrar, setMostrar] = useState(60);
+  const [prog, setProg] = useState<{ hechas: number; total: number } | null>(null);
+
   const cargar = async () => {
     try {
       const r = await listAll(ref(stor, CARPETA));
       const items = r.items.sort((a, b) => b.name.localeCompare(a.name));
-      setFotos(await Promise.all(items.map(async (it) => ({ url: await getDownloadURL(it), nombre: it.name }))));
+      setFotos(items.map((it) => ({ url: urlPublica(it.fullPath), nombre: it.name })));
     } catch { setFotos([]); setEstado("No pudimos cargar el álbum. Revisa tu conexión."); }
   };
   useEffect(() => { cargar(); }, []);
 
+  // Subida masiva: de 3 en 3, con avance. Si falla una, se reintenta una vez y se sigue con las demás.
   const subir = async (lista: FileList | null) => {
-    if (!lista?.length) return;
-    const arr = Array.from(lista).filter((f) => f.type.startsWith("image/")); let ok = 0;
-    for (let i = 0; i < arr.length; i++) {
-      setEstado(`Subiendo ${i + 1} de ${arr.length}…`);
-      try {
-        const b = await comprimir(arr[i]);
-        await uploadBytes(ref(stor, `${CARPETA}/${Date.now()}_${mesa ? "m" + mesa : "x"}_${Math.random().toString(36).slice(2, 7)}.jpg`), b, { contentType: "image/jpeg" });
-        ok++;
-      } catch { /* sigue con las demás */ }
-    }
-    setEstado(ok === arr.length ? `¡Listo! ${ok === 1 ? "Tu foto ya está" : `Tus ${ok} fotos ya están`} en el álbum.` : `Se subieron ${ok} de ${arr.length}. Intenta de nuevo con las que faltaron.`);
+    if (!lista?.length || prog) return;
+    const arr = Array.from(lista).filter((f) => f.type.startsWith("image/"));
+    if (!arr.length) return;
+    let ok = 0, hechas = 0, sig = 0; setEstado(""); setProg({ hechas: 0, total: arr.length });
+    const una = async (f: File) => {
+      const b = await comprimir(f);
+      await uploadBytes(ref(stor, `${CARPETA}/${Date.now()}_${mesa ? "m" + mesa : "x"}_${Math.random().toString(36).slice(2, 7)}.jpg`), b, { contentType: "image/jpeg" });
+    };
+    const trabajador = async () => {
+      while (sig < arr.length) {
+        const f = arr[sig++];
+        try { await una(f); ok++; } catch { try { await una(f); ok++; } catch { /* sigue */ } }
+        hechas++; setProg({ hechas, total: arr.length });
+      }
+    };
+    await Promise.all([trabajador(), trabajador(), trabajador()]);
+    setProg(null);
+    setEstado(ok === arr.length ? `¡Listo! ${ok === 1 ? "Tu foto ya está" : `Tus ${ok} fotos ya están`} en el álbum.` : `Se subieron ${ok} de ${arr.length}. Vuelve a elegir las que faltaron.`);
     if (input.current) input.current.value = "";
     cargar();
   };
@@ -204,18 +216,33 @@ export function AlbumCivil({ mesa, onVolver }: { mesa?: number; onVolver?: () =>
         <div style={{ fontSize: 19, fontWeight: 500 }}>Sube las fotos que saques hoy y mira las de todos.</div>
       </div>
       <input ref={input} id="subir-fotos" type="file" accept="image/*" multiple style={{ display: "none" }} onChange={(e) => subir(e.target.files)}/>
-      <button onClick={() => input.current?.click()}
-        style={{ display: "block", width: "100%", marginTop: 18, padding: "16px", background: C.salviaOsc, color: C.marfil, border: "none", borderRadius: 40, fontFamily: F.grabado, fontSize: 15, letterSpacing: ".14em", cursor: "pointer" }}>
-        SUBIR FOTOS
+      <button onClick={() => !prog && input.current?.click()} disabled={!!prog}
+        style={{ display: "block", width: "100%", marginTop: 18, padding: "16px", background: prog ? C.salvia : C.salviaOsc, color: C.marfil, border: "none", borderRadius: 40, fontFamily: F.grabado, fontSize: 15, letterSpacing: ".14em", cursor: "pointer" }}>
+        {prog ? "SUBIENDO…" : "SUBIR FOTOS"}
       </button>
+      {!prog && <div style={{ textAlign: "center", marginTop: 8, fontSize: 15, color: C.suave }}>Puedes elegir muchas fotos de una vez.</div>}
+      {prog && (
+        <div style={{ marginTop: 12 }}>
+          <div style={{ height: 10, background: C.lino, borderRadius: 10, overflow: "hidden" }}>
+            <div style={{ width: `${Math.round(prog.hechas / prog.total * 100)}%`, height: "100%", background: C.salviaOsc, transition: "width .3s" }}/>
+          </div>
+          <div style={{ textAlign: "center", marginTop: 8, fontSize: 17, color: C.salviaOsc }}>Subiendo {prog.hechas} de {prog.total}…</div>
+          <div style={{ textAlign: "center", fontSize: 15, color: "#8a3b2e" }}>No cierres esta página ni bloquees el celular hasta que termine.</div>
+        </div>
+      )}
       {estado && <div style={{ textAlign: "center", marginTop: 10, fontSize: 17, color: C.salviaOsc }}>{estado}</div>}
       <div style={{ marginTop: 18, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
-        {fotos?.map((f) => (
+        {fotos?.slice(0, mostrar).map((f) => (
           <button key={f.nombre} onClick={() => setGrande(f.url)} style={{ padding: 0, border: "none", background: C.lino, aspectRatio: "1", borderRadius: 6, overflow: "hidden", cursor: "pointer" }}>
             <img src={f.url} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}/>
           </button>
         ))}
       </div>
+      {fotos && fotos.length > mostrar && (
+        <button onClick={() => setMostrar((n) => n + 60)} style={{ display: "block", margin: "14px auto 0", background: "transparent", border: `1px solid ${C.salviaOsc}`, color: C.salviaOsc, borderRadius: 30, padding: "10px 20px", fontFamily: F.palo, fontSize: 12, letterSpacing: ".12em", cursor: "pointer" }}>
+          VER MÁS FOTOS ({fotos.length - mostrar})
+        </button>
+      )}
       {fotos && fotos.length === 0 && !estado && <div style={{ textAlign: "center", color: C.suave, fontSize: 17, marginTop: 6 }}>Todavía no hay fotos. ¡Sube la primera!</div>}
       {!fotos && <div style={{ textAlign: "center", color: C.suave, fontSize: 17 }}>Cargando fotos…</div>}
       {grande && (

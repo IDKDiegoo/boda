@@ -1,8 +1,8 @@
 // Boda civil → Álbum: las fotos que suben los invitados con el QR de las mesas (carpeta album-civil).
 // Mientras la pestaña está abierta y a la vista, revisa cada minuto si llegaron fotos nuevas
-// (una sola consulta de lista; solo pide el link de las fotos que aún no tiene).
-import { useEffect, useRef, useState } from "react";
-import { deleteObject, getDownloadURL, listAll, ref } from "firebase/storage";
+// (una sola consulta de lista).
+import { useEffect, useState } from "react";
+import { deleteObject, listAll, ref } from "firebase/storage";
 import { stor } from "../../base/firebase";
 
 const CARPETA = "album-civil";
@@ -22,15 +22,12 @@ export function AlbumNovios() {
   const [grande, setGrande] = useState<Foto | null>(null);
   const [filtro, setFiltro] = useState("Todas");
   const [revisado, setRevisado] = useState<number>(0);
-  const cache = useRef<Record<string, string>>({});
 
   const cargar = async () => {
     try {
       const r = await listAll(ref(stor, CARPETA));
-      const lista = await Promise.all(r.items.map(async (it) => {
-        if (!cache.current[it.name]) cache.current[it.name] = await getDownloadURL(it);
-        return { nombre: it.name, url: cache.current[it.name], ...datosDe(it.name) };
-      }));
+      // Lectura pública por reglas: el link se arma directo, sin pedir uno por foto.
+      const lista = r.items.map((it) => ({ nombre: it.name, url: `https://firebasestorage.googleapis.com/v0/b/${stor.app.options.storageBucket}/o/${encodeURIComponent(it.fullPath)}?alt=media`, ...datosDe(it.name) }));
       lista.sort((a, b) => b.t - a.t);
       setFotos(lista); setError(""); setRevisado(Date.now());
     } catch { setError("No se pudo cargar el álbum. Revisa la conexión."); setFotos(f => f || []); }
@@ -46,7 +43,7 @@ export function AlbumNovios() {
 
   const borrar = async (f: Foto) => {
     if (!window.confirm("¿Borrar esta foto del álbum? Los invitados tampoco la van a ver.")) return;
-    try { await deleteObject(ref(stor, `${CARPETA}/${f.nombre}`)); setGrande(null); delete cache.current[f.nombre]; cargar(); }
+    try { await deleteObject(ref(stor, `${CARPETA}/${f.nombre}`)); setGrande(null); cargar(); }
     catch { alert("No se pudo borrar la foto."); }
   };
 
